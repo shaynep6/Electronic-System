@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Employee Management System</title>
+
+  <!-- Bootstrap 3 CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"/>
+  <!-- Bootstrap 3 Theme -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap-theme.min.css"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f0f4f8;
+    }
+
+    /* ── Navbar ── */
+    .navbar-custom {
+      background: linear-gradient(135deg, #1a237e 0%, #283593 60%, #3949ab 100%);
+      border: none;
+      border-radius: 0;
+      margin-bottom: 0;
+    }
+    .navbar-custom .navbar-brand {
+      color: #fff !important;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 1px;
+    }
+    .navbar-custom .navbar-brand .glyphicon {
+      margin-right: 8px;
+    }
+    .navbar-custom .navbar-nav > li > a {
+      color: #c5cae9 !important;
+      font-weight: 600;
+    }
+    .navbar-custom .navbar-nav > li > a:hover,
+    .navbar-custom .navbar-nav > li.active > a {
+      color: #fff !important;
+      background: rgba(255,255,255,0.12) !important;
+      border-radius: 4px;
+    }
+    .navbar-custom .navbar-text { color: #c5cae9; }
+
+    /* ── Page header ── */
+    .page-header-bar {
+      background: linear-gradient(90deg, #283593, #3949ab);
+      color: #fff;
+      padding: 18px 30px 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 3px 10px rgba(40,53,147,.18);
+    }
+    .page-header-bar h2 {
+      margin: 0;
+      font-weight: 800;
+      font-size: 24px;
+      letter-spacing: .5px;
+    }
+    .page-header-bar p { margin: 4px 0 0; opacity: .8; font-size: 13px; }
+
+    /* ── Stat cards ── */
+    .stat-card {
+      border-radius: 10px;
+      padding: 18px 20px;
+      color: #fff;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,.12);
+    }
+    .stat-card .stat-icon {
+      font-size: 42px;
+      opacity: .22;
+      position: absolute;
+      right: 14px;
+      bottom: 8px;
+    }
+    .stat-card h3 { margin: 0 0 4px; font-weight: 800; font-size: 30px; }
+    .stat-card p  { margin: 0; font-size: 13px; opacity: .9; font-weight: 600; }
+    .card-blue   { background: linear-gradient(135deg,#1565c0,#1e88e5); }
+    .card-green  { background: linear-gradient(135deg,#2e7d32,#43a047); }
+    .card-orange { background: linear-gradient(135deg,#e65100,#fb8c00); }
+    .card-red    { background: linear-gradient(135deg,#b71c1c,#e53935); }
+
+    /* ── Section panel ── */
+    .main-panel {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(40,53,147,.08);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .main-panel .panel-title-bar {
+      border-bottom: 2px solid #e8eaf6;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .main-panel .panel-title-bar h4 {
+      margin: 0;
+      font-weight: 800;
+      color: #1a237e;
+      font-size: 16px;
+    }
+
+    /* ── Table ── */
+    .table-employee thead tr {
+      background: linear-gradient(90deg,#283593,#3949ab);
+      color: #fff;
+    }
+    .table-employee thead th {
+      border: none !important;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .3px;
+      white-space: nowrap;
+    }
+    .table-employee tbody tr {
+      transition: background .15s;
+    }
+    .table-employee tbody tr:hover { background: #e8eaf6 !important; }
+    .table-employee tbody td {
+      vertical-align: middle !important;
+      padding: 11px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .emp-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .emp-name { font-weight: 700; color: #1a237e; }
+    .emp-id   { color: #888; font-size: 11px; }
+
+    /* ── Badges ── */
+    .badge-dept {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 20px;
+      letter-spacing: .3px;
+    }
+    .badge-it         { background:#e3f2fd; color:#1565c0; }
+    .badge-hr         { background:#fce4ec; color:#c2185b; }
+    .badge-finance    { background:#e8f5e9; color:#2e7d32; }
+    .badge-marketing  { background:#fff3e0; color:#e65100; }
+    .badge-operations { background:#f3e5f5; color:#6a1b9a; }
+    .badge-admin      { background:#e0f2f1; color:#00695c; }
+
+    .badge-position {
+      background: #ede7f6;
+      color: #4527a0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    /* status badges */
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-active    { background:#e8f5e9; color:#2e7d32; }
+    .status-inactive  { background:#ffebee; color:#c62828; }
+    .status-onleave   { background:#fff8e1; color:#f57f17; }
+    .status-probation { background:#e3f2fd; color:#0d47a1; }
+
+    /* ── Action buttons in table ── */
+    .btn-action { margin: 1px; padding: 4px 9px; font-size: 12px; }
+
+    /* ── Alerts ── */
+    .alert-custom {
+      border-radius: 8px;
+      border-left: 5px solid;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .alert-custom.alert-success { border-color:#2e7d32; }
+    .alert-custom.alert-danger  { border-color:#c62828; }
+    .alert-custom.alert-warning { border-color:#f57f17; }
+    .alert-custom.alert-info    { border-color:#0277bd; }
+
+    /* ── Pagination ── */
+    .pagination > li > a,
+    .pagination > li > span {
+      color: #283593;
+      font-weight: 700;
+      border-radius: 6px !important;
+      margin: 0 2px;
+      border: 1px solid #c5cae9;
+    }
+    .pagination > .active > a,
+    .pagination > .active > span {
+      background: #283593 !important;
+      border-color: #283593 !important;
+      color: #fff !important;
+    }
+    .pagination > li > a:hover {
+      background: #e8eaf6;
+      color: #1a237e;
+    }
+
+    /* ── Modal ── */
+    .modal-header {
+      background: linear-gradient(90deg,#283593,#3949ab);
+      color: #fff;
+      border-radius: 6px 6px 0 0;
+    }
+    .modal-header .close { color: #fff; opacity: .8; font-size: 22px; }
+    .modal-title { font-weight: 800; font-size: 16px; }
+    .modal-body label { font-weight: 700; color: #283593; font-size: 13px; }
+    .modal-body .form-control {
+      border-radius: 6px;
+      border: 1.5px solid #c5cae9;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+    }
+    .modal-body .form-control:focus {
+      border-color: #3949ab;
+      box-shadow: 0 0 0 3px rgba(57,73,171,.15);
+    }
+    .modal-footer { border-top: 1.5px solid #e8eaf6; }
+
+    /* ── Search bar ── */
+    .search-bar .input-group-addon {
+      background: #3949ab;
+      color: #fff;
+      border: none;
+      border-radius: 6px 0 0 6px;
+    }
+    .search-bar .form-control {
+      border-left: none;
+      border-radius: 0 6px 6px 0;
+      border: 1.5px solid #c5cae9;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* ── Profile card ── */
+    .profile-card {
+      border-radius: 12px;
+      border: none;
+      box-shadow: 0 4px 18px rgba(40,53,147,.12);
+      overflow: hidden;
+    }
+    .profile-card .card-header-bg {
+      background: linear-gradient(135deg,#1a237e,#3949ab);
+      padding: 28px 20px 60px;
+      text-align: center;
+      position: relative;
+    }
+    .profile-card .avatar-circle {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: #fff;
+      color: #1a237e;
+      font-size: 30px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    .profile-card .card-body-content {
+      padding: 20px;
+    }
+    .profile-detail-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f4f8;
+      font-size: 13px;
+    }
+    .profile-detail-row .detail-label {
+      width: 120px;
+      font-weight: 700;
+      color: #666;
+      flex-shrink: 0;
+    }
+    .profile-detail-row .detail-value { color: #1a237e; font-weight: 600; }
+
+    /* ── Tabs ── */
+    .nav-tabs > li > a {
+      color: #3949ab;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: 6px 6px 0 0;
+    }
+    .nav-tabs > li.active > a,
+    .nav-tabs > li.active > a:focus,
+    .nav-tabs > li.active > a:hover {
+      background: #283593;
+      color: #fff;
+      border-color: #283593 #283593 #fff;
+    }
+
+    /* ── Footer ── */
+    .page-footer {
+      background: #1a237e;
+      color: #9fa8da;
+      text-align: center;
+      padding: 14px;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    /* ── Responsive tweaks ── */
+    @media (max-width: 767px) {
+      .page-header-bar { padding: 14px 16px 10px; }
+      .main-panel { padding: 16px; }
+      .table-responsive { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+<nav class="navbar navbar-custom navbar-fixed-top">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#mainNav">
+        <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="#">
+        <span class="glyphicon glyphicon-briefcase"></span> EMS Pro
+      </a>
+    </div>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="nav navbar-nav">
+        <li class="active"><a href="#"><span class="glyphicon glyphicon-home"></span> Dashboard</a></li>
+        <li><a href="#employeesSection"><span class="glyphicon glyphicon-user"></span> Employees</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+            <span class="glyphicon glyphicon-cog"></span> Settings <span class="caret"></span>
+          </a>
+          <ul class="dropdown-menu">
+            <li><a href="#"><span class="glyphicon glyphicon-wrench"></span> System Config</a></li>
+            <li><a href="#"><span class="glyphicon glyphicon-lock"></span> Permissions</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="#"><span class="glyphicon glyphicon-info-sign"></span> About</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+            <span class="glyphicon glyphicon-bell"></span>
+            Notifications <span class="badge" style="background:#e53935;">3</span> <span class="caret"></span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-right">
+            <li class="dropdown-header">Recent Alerts</li>
+            <li><a href="#"><span class="glyphicon glyphicon-warning-sign text-warning"></span> Juan dela Cruz — Leave Request</a></li>
+            <li><a href="#"><span class="glyphicon glyphicon-info-sign text-info"></span> New hire onboarding pending</a></li>
+            <li><a href="#"><span class="glyphicon glyphicon-remove-circle text-danger"></span> Contract expiring: M. Santos</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="#">View all notifications</a></li>
+          </ul>
+        </li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+            <span class="glyphicon glyphicon-user"></span> Admin <span class="caret"></span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-right">
+            <li><a href="#"><span class="glyphicon glyphicon-edit"></span> Profile</a></li>
+            <li><a href="#"><span class="glyphicon glyphicon-log-out"></span> Logout</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:50px;">
+
+<!-- ═══════════════════════ PAGE HEADER ═══════════════════════ -->
+<div class="page-header-bar">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-xs-8">
+        <h2><span class="glyphicon glyphicon-briefcase"></span> Employee Management System</h2>
+        <p>Manage employee records, departments, and status efficiently.</p>
+      </div>
+      <div class="col-xs-4 text-right" style="padding-top:6px;">
+        <span id="liveDatetime" style="font-size:13px;opacity:.85;"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid" style="padding: 0 20px;">
+
+  <!-- ═══════════════════════ ALERTS ═══════════════════════ -->
+  <div id="alertsArea">
+    <div class="alert alert-custom alert-success alert-dismissible fade in" role="alert">
+      <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+      <span class="glyphicon glyphicon-ok-circle"></span>
+      <strong> Success!</strong> Employee record has been saved successfully.
+    </div>
+    <div class="alert alert-custom alert-warning alert-dismissible fade in" role="alert">
+      <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+      <span class="glyphicon glyphicon-warning-sign"></span>
+      <strong> Warning!</strong> 2 employee contracts are expiring within 30 days.
+    </div>
+    <div class="alert alert-custom alert-info alert-dismissible fade in" role="alert">
+      <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+      <span class="glyphicon glyphicon-info-sign"></span>
+      <strong> Info:</strong> Performance review period is now open. Please submit evaluations.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ STAT CARDS ═══════════════════════ -->
+  <div class="row">
+    <div class="col-sm-3 col-xs-6">
+      <div class="stat-card card-blue">
+        <p>Total Employees</p>
+        <h3>248</h3>
+        <span class="glyphicon glyphicon-users stat-icon"></span>
+      </div>
+    </div>
+    <div class="col-sm-3 col-xs-6">
+      <div class="stat-card card-green">
+        <p>Active</p>
+        <h3>210</h3>
+        <span class="glyphicon glyphicon-ok-circle stat-icon"></span>
+      </div>
+    </div>
+    <div class="col-sm-3 col-xs-6">
+      <div class="stat-card card-orange">
+        <p>On Leave</p>
+        <h3>25</h3>
+        <span class="glyphicon glyphicon-time stat-icon"></span>
+      </div>
+    </div>
+    <div class="col-sm-3 col-xs-6">
+      <div class="stat-card card-red">
+        <p>Inactive</p>
+        <h3>13</h3>
+        <span class="glyphicon glyphicon-remove-circle stat-icon"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ EMPLOYEE TABLE PANEL ═══════════════════════ -->
+  <div class="main-panel" id="employeesSection">
+    <div class="panel-title-bar">
+      <h4><span class="glyphicon glyphicon-list-alt"></span> Employee Records</h4>
+      <div class="btn-group" role="group">
+        <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addEmployeeModal">
+          <span class="glyphicon glyphicon-plus"></span> Add Employee
+        </button>
+        <button class="btn btn-default btn-sm" onclick="exportCSV()">
+          <span class="glyphicon glyphicon-download-alt"></span> Export
+        </button>
+        <button class="btn btn-default btn-sm" onclick="printPage()">
+          <span class="glyphicon glyphicon-print"></span> Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters Row -->
+    <div class="row" style="margin-bottom:14px;align-items:center;">
+      <div class="col-sm-4 col-xs-12" style="margin-bottom:8px;">
+        <div class="input-group search-bar">
+          <span class="input-group-addon"><span class="glyphicon glyphicon-search"></span></span>
+          <input type="text" class="form-control" id="searchInput" placeholder="Search employees..." onkeyup="filterTable()"/>
+        </div>
+      </div>
+      <div class="col-sm-3 col-xs-6" style="margin-bottom:8px;">
+        <!-- Department dropdown filter -->
+        <div class="dropdown">
+          <button class="btn btn-default btn-sm dropdown-toggle" style="width:100%;" data-toggle="dropdown">
+            <span class="glyphicon glyphicon-filter"></span> Department <span class="caret"></span>
+          </button>
+          <ul class="dropdown-menu" style="width:100%;">
+            <li><a href="#" onclick="setDeptFilter('All')">All Departments</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="#" onclick="setDeptFilter('IT')">IT</a></li>
+            <li><a href="#" onclick="setDeptFilter('HR')">HR</a></li>
+            <li><a href="#" onclick="setDeptFilter('Finance')">Finance</a></li>
+            <li><a href="#" onclick="setDeptFilter('Marketing')">Marketing</a></li>
+            <li><a href="#" onclick="setDeptFilter('Operations')">Operations</a></li>
+            <li><a href="#" onclick="setDeptFilter('Admin')">Admin</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-sm-3 col-xs-6" style="margin-bottom:8px;">
+        <!-- Status filter dropdown -->
+        <div class="dropdown">
+          <button class="btn btn-default btn-sm dropdown-toggle" style="width:100%;" data-toggle="dropdown">
+            <span class="glyphicon glyphicon-tag"></span> Status <span class="caret"></span>
+          </button>
+          <ul class="dropdown-menu" style="width:100%;">
+            <li><a href="#" onclick="setStatusFilter('All')">All Status</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="#" onclick="setStatusFilter('Active')">Active</a></li>
+            <li><a href="#" onclick="setStatusFilter('Inactive')">Inactive</a></li>
+            <li><a href="#" onclick="setStatusFilter('On Leave')">On Leave</a></li>
+            <li><a href="#" onclick="setStatusFilter('Probation')">Probation</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-sm-2 col-xs-12 text-right" style="margin-bottom:8px;">
+        <small class="text-muted">Filter: <strong id="filterLabel">All / All</strong></small>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover table-employee" id="employeeTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Employee</th>
+            <th>Position / Badge</th>
+            <th>Department</th>
+            <th>Contact</th>
+            <th>Date Hired</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="row" style="align-items:center;">
+      <div class="col-sm-6">
+        <small class="text-muted" id="pageInfo">Showing 1–10 of 14</small>
+      </div>
+      <div class="col-sm-6">
+        <nav>
+          <ul class="pagination pagination-sm" id="paginationBar" style="margin:8px 0;justify-content:flex-end;display:flex;flex-wrap:wrap;">
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ BOTTOM ROW: Profile Card + Tabs ═══════════════════════ -->
+  <div class="row">
+
+    <!-- Profile Card -->
+    <div class="col-md-4 col-sm-5">
+      <div class="profile-card" id="profileCard">
+        <div class="card-header-bg">
+          <div class="avatar-circle" id="profileAvatar">JD</div>
+        </div>
+        <div class="card-body-content" style="margin-top:-10px;">
+          <div class="text-center" style="margin-bottom:14px;">
+            <h4 style="margin:0;font-weight:800;color:#1a237e;" id="profileName">Juan Dela Cruz</h4>
+            <span class="badge-position" id="profilePos">Senior Developer</span>
+            &nbsp;
+            <span class="status-badge status-active" id="profileStatus">
+              <span class="glyphicon glyphicon-ok-circle"></span> Active
+            </span>
+          </div>
+          <div id="profileDetails">
+            <div class="profile-detail-row">
+              <span class="detail-label"><span class="glyphicon glyphicon-tag"></span> Dept</span>
+              <span class="detail-value" id="pdDept">IT</span>
+            </div>
+            <div class="profile-detail-row">
+              <span class="detail-label"><span class="glyphicon glyphicon-envelope"></span> Email</span>
+              <span class="detail-value" id="pdEmail">juan.d@ems.ph</span>
+            </div>
+            <div class="profile-detail-row">
+              <span class="detail-label"><span class="glyphicon glyphicon-earphone"></span> Contact</span>
+              <span class="detail-value" id="pdContact">09171234567</span>
+            </div>
+            <div class="profile-detail-row">
+              <span class="detail-label"><span class="glyphicon glyphicon-calendar"></span> Hired</span>
+              <span class="detail-value" id="pdHired">2021-03-15</span>
+            </div>
+            <div class="profile-detail-row">
+              <span class="detail-label"><span class="glyphicon glyphicon-map-marker"></span> Address</span>
+              <span class="detail-value" id="pdAddress">Quezon City, PH</span>
+            </div>
+          </div>
+          <div style="margin-top:14px;text-align:center;" class="btn-group" role="group">
+            <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#editEmployeeModal">
+              <span class="glyphicon glyphicon-edit"></span> Edit
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete()">
+              <span class="glyphicon glyphicon-trash"></span> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs Panel -->
+    <div class="col-md-8 col-sm-7">
+      <div class="main-panel" style="min-height:300px;">
+        <ul class="nav nav-tabs" id="empTabs">
+          <li class="active"><a href="#tabInfo"   data-toggle="tab"><span class="glyphicon glyphicon-info-sign"></span> Info</a></li>
+          <li><a href="#tabHistory"  data-toggle="tab"><span class="glyphicon glyphicon-list"></span> Records</a></li>
+          <li><a href="#tabLeave"    data-toggle="tab"><span class="glyphicon glyphicon-calendar"></span> Leave</a></li>
+          <li><a href="#tabPerf"     data-toggle="tab"><span class="glyphicon glyphicon-star"></span> Performance</a></li>
+        </ul>
+        <div class="tab-content" style="padding:18px 4px 4px;">
+
+          <!-- Tab: Info -->
+          <div class="tab-pane active" id="tabInfo">
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="panel panel-default">
+                  <div class="panel-heading" style="background:#e8eaf6;font-weight:700;font-size:13px;color:#283593;">
+                    <span class="glyphicon glyphicon-user"></span> Personal Info
+                  </div>
+                  <div class="panel-body" style="font-size:13px;">
+                    <p><strong>Full Name:</strong> Juan Dela Cruz</p>
+                    <p><strong>Gender:</strong> Male</p>
+                    <p><strong>Birthday:</strong> 1992-07-20</p>
+                    <p><strong>Civil Status:</strong> Married</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="panel panel-default">
+                  <div class="panel-heading" style="background:#e8eaf6;font-weight:700;font-size:13px;color:#283593;">
+                    <span class="glyphicon glyphicon-briefcase"></span> Employment Info
+                  </div>
+                  <div class="panel-body" style="font-size:13px;">
+                    <p><strong>Employee ID:</strong> EMP-001</p>
+                    <p><strong>Type:</strong> Regular</p>
+                    <p><strong>Salary Grade:</strong> SG-14</p>
+                    <p><strong>Supervisor:</strong> Maria Santos</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Records -->
+          <div class="tab-pane" id="tabHistory">
+            <table class="table table-condensed table-bordered" style="font-size:13px;">
+              <thead style="background:#e8eaf6;">
+                <tr>
+                  <th>Date</th><th>Action</th><th>By</th>
+                  <th>Badge</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2024-11-05</td>
+                  <td>Promoted to Senior Developer</td>
+                  <td>HR Admin</td>
+                  <td><span class="badge" style="background:#283593;">Promotion</span></td>
+                </tr>
+                <tr>
+                  <td>2023-03-15</td>
+                  <td>Regularization</td>
+                  <td>HR Admin</td>
+                  <td><span class="badge" style="background:#2e7d32;">Regular</span></td>
+                </tr>
+                <tr>
+                  <td>2021-03-15</td>
+                  <td>Hired (Probationary)</td>
+                  <td>Recruiter</td>
+                  <td><span class="badge" style="background:#e65100;">New</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tab: Leave -->
+          <div class="tab-pane" id="tabLeave">
+            <div class="row" style="margin-bottom:12px;">
+              <div class="col-xs-4 text-center">
+                <div style="background:#e8f5e9;border-radius:8px;padding:12px;">
+                  <div style="font-size:22px;font-weight:800;color:#2e7d32;">10</div>
+                  <div style="font-size:11px;color:#555;">Vacation Leave</div>
+                </div>
+              </div>
+              <div class="col-xs-4 text-center">
+                <div style="background:#fff3e0;border-radius:8px;padding:12px;">
+                  <div style="font-size:22px;font-weight:800;color:#e65100;">5</div>
+                  <div style="font-size:11px;color:#555;">Sick Leave</div>
+                </div>
+              </div>
+              <div class="col-xs-4 text-center">
+                <div style="background:#e3f2fd;border-radius:8px;padding:12px;">
+                  <div style="font-size:22px;font-weight:800;color:#1565c0;">3</div>
+                  <div style="font-size:11px;color:#555;">Emergency</div>
+                </div>
+              </div>
+            </div>
+            <table class="table table-condensed table-bordered" style="font-size:13px;">
+              <thead style="background:#e8eaf6;"><tr><th>Type</th><th>From</th><th>To</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Vacation</td><td>2025-12-22</td><td>2025-12-26</td>
+                  <td><span class="label label-success">Approved</span></td>
+                </tr>
+                <tr>
+                  <td>Sick</td><td>2025-10-03</td><td>2025-10-04</td>
+                  <td><span class="label label-info">Filed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tab: Performance -->
+          <div class="tab-pane" id="tabPerf">
+            <table class="table table-condensed table-bordered" style="font-size:13px;">
+              <thead style="background:#e8eaf6;"><tr><th>Period</th><th>Score</th><th>Rating</th><th>Reviewer</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Q4 2025</td>
+                  <td>92/100</td>
+                  <td>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star-empty" style="color:#fbc02d;"></span>
+                    <span class="badge" style="background:#2e7d32;margin-left:4px;">Excellent</span>
+                  </td>
+                  <td>Maria Santos</td>
+                </tr>
+                <tr>
+                  <td>Q3 2025</td>
+                  <td>88/100</td>
+                  <td>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star" style="color:#fbc02d;"></span>
+                    <span class="glyphicon glyphicon-star-empty" style="color:#fbc02d;"></span>
+                    <span class="badge" style="background:#1565c0;margin-left:4px;">Very Good</span>
+                  </td>
+                  <td>Maria Santos</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container-fluid -->
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<div class="page-footer">
+  <span class="glyphicon glyphicon-briefcase"></span>
+  Employee Management System &copy; 2026 &mdash; Bootstrap Final Project
+</div>
+
+</div><!-- /padding-top -->
+
+<!-- ═══════════════════════ ADD EMPLOYEE MODAL ═══════════════════════ -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+        <h4 class="modal-title"><span class="glyphicon glyphicon-plus-sign"></span> Add New Employee</h4>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label><span class="glyphicon glyphicon-user"></span> First Name</label>
+              <input type="text" class="form-control" id="addFirstName" placeholder="Enter first name"/>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" class="form-control" id="addLastName" placeholder="Enter last name"/>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label><span class="glyphicon glyphicon-envelope"></span> Email</label>
+              <input type="email" class="form-control" id="addEmail" placeholder="email@company.com"/>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label><span class="glyphicon glyphicon-earphone"></span> Contact Number</label>
+              <input type="text" class="form-control" id="addContact" placeholder="09XXXXXXXXX"/>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label><span class="glyphicon glyphicon-briefcase"></span> Position</label>
+              <input type="text" class="form-control" id="addPosition" placeholder="Enter position"/>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Department</label>
+              <select class="form-control" id="addDept">
+                <option value="">-- Select Department --</option>
+                <option>IT</option>
+                <option>HR</option>
+                <option>Finance</option>
+                <option>Marketing</option>
+                <option>Operations</option>
+                <option>Admin</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label><span class="glyphicon glyphicon-calendar"></span> Date Hired</label>
+              <input type="date" class="form-control" id="addHired"/>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Status</label>
+              <select class="form-control" id="addStatus">
+                <option>Active</option>
+                <option>Probation</option>
+                <option>On Leave</option>
+                <option>Inactive</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label><span class="glyphicon glyphicon-map-marker"></span> Address</label>
+          <input type="text" class="form-control" id="addAddress" placeholder="Complete address"/>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" data-dismiss="modal">
+          <span class="glyphicon glyphicon-remove"></span> Cancel
+        </button>
+        <button class="btn btn-primary" onclick="addEmployee()">
+          <span class="glyphicon glyphicon-floppy-disk"></span> Save Employee
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ EDIT EMPLOYEE MODAL ═══════════════════════ -->
+<div class="modal fade" id="editEmployeeModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+        <h4 class="modal-title"><span class="glyphicon glyphicon-edit"></span> Edit Employee</h4>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" class="form-control" id="editFirstName" value="Juan"/>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" class="form-control" id="editLastName" value="Dela Cruz"/>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Position</label>
+              <input type="text" class="form-control" id="editPosition" value="Senior Developer"/>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Department</label>
+              <select class="form-control" id="editDept">
+                <option selected>IT</option>
+                <option>HR</option>
+                <option>Finance</option>
+                <option>Marketing</option>
+                <option>Operations</option>
+                <option>Admin</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Status</label>
+              <select class="form-control" id="editStatus">
+                <option selected>Active</option>
+                <option>Probation</option>
+                <option>On Leave</option>
+                <option>Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label>Contact</label>
+              <input type="text" class="form-control" id="editContact" value="09171234567"/>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" data-dismiss="modal">
+          <span class="glyphicon glyphicon-remove"></span> Cancel
+        </button>
+        <button class="btn btn-success" onclick="saveEdit()">
+          <span class="glyphicon glyphicon-ok"></span> Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DELETE CONFIRM MODAL ═══════════════════════ -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header" style="background:linear-gradient(90deg,#b71c1c,#e53935);">
+        <button type="button" class="close" data-dismiss="modal" style="color:#fff;"><span>&times;</span></button>
+        <h4 class="modal-title" style="color:#fff;">
+          <span class="glyphicon glyphicon-trash"></span> Confirm Delete
+        </h4>
+      </div>
+      <div class="modal-body text-center">
+        <span class="glyphicon glyphicon-warning-sign" style="font-size:40px;color:#e53935;"></span>
+        <p style="margin-top:12px;font-weight:700;color:#333;">Are you sure you want to delete this employee record?</p>
+        <p style="font-size:12px;color:#888;">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" data-dismiss="modal">
+          <span class="glyphicon glyphicon-remove"></span> Cancel
+        </button>
+        <button class="btn btn-danger" onclick="deleteEmployee()">
+          <span class="glyphicon glyphicon-trash"></span> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW EMPLOYEE MODAL -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+        <h4 class="modal-title"><span class="glyphicon glyphicon-eye-open"></span> Employee Profile</h4>
+      </div>
+      <div class="modal-body" id="viewModalBody" style="font-size:13px;"></div>
+      <div class="modal-footer">
+        <button class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS + jQuery -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+<script>
+/* ═══════════════ DATA ═══════════════ */
+const colors = ['#1565c0','#2e7d32','#6a1b9a','#c62828','#e65100','#00695c','#37474f','#283593'];
+
+var employees = [
+  {id:'EMP-001',fname:'Juan',lname:'Dela Cruz',position:'Senior Developer',dept:'IT',email:'juan.d@ems.ph',contact:'09171234567',hired:'2021-03-15',status:'Active',address:'Quezon City, PH'},
+  {id:'EMP-002',fname:'Maria',lname:'Santos',position:'HR Manager',dept:'HR',email:'maria.s@ems.ph',contact:'09182345678',hired:'2019-06-01',status:'Active',address:'Makati City, PH'},
+  {id:'EMP-003',fname:'Pedro',lname:'Reyes',position:'Accountant',dept:'Finance',email:'pedro.r@ems.ph',contact:'09193456789',hired:'2020-09-15',status:'On Leave',address:'Pasig City, PH'},
+  {id:'EMP-004',fname:'Ana',lname:'Garcia',position:'Marketing Lead',dept:'Marketing',email:'ana.g@ems.ph',contact:'09204567890',hired:'2022-01-10',status:'Active',address:'Taguig City, PH'},
+  {id:'EMP-005',fname:'Carlos',lname:'Mendoza',position:'Operations Head',dept:'Operations',email:'carlos.m@ems.ph',contact:'09215678901',hired:'2018-04-20',status:'Active',address:'Mandaluyong, PH'},
+  {id:'EMP-006',fname:'Rosa',lname:'Flores',position:'Admin Officer',dept:'Admin',email:'rosa.f@ems.ph',contact:'09226789012',hired:'2023-02-28',status:'Probation',address:'Caloocan, PH'},
+  {id:'EMP-007',fname:'Jose',lname:'Torres',position:'Web Developer',dept:'IT',email:'jose.t@ems.ph',contact:'09237890123',hired:'2024-05-01',status:'Probation',address:'Manila, PH'},
+  {id:'EMP-008',fname:'Luz',lname:'Bautista',position:'Finance Analyst',dept:'Finance',email:'luz.b@ems.ph',contact:'09248901234',hired:'2020-11-15',status:'Active',address:'Las Piñas, PH'},
+  {id:'EMP-009',fname:'Ramon',lname:'Cruz',position:'IT Support',dept:'IT',email:'ramon.c@ems.ph',contact:'09259012345',hired:'2022-07-18',status:'Active',address:'Paranaque, PH'},
+  {id:'EMP-010',fname:'Elena',lname:'Ramos',position:'Recruitment Officer',dept:'HR',email:'elena.r@ems.ph',contact:'09260123456',hired:'2021-09-05',status:'Active',address:'Marikina, PH'},
+  {id:'EMP-011',fname:'Marco',lname:'Villanueva',position:'Brand Manager',dept:'Marketing',email:'marco.v@ems.ph',contact:'09271234567',hired:'2019-03-12',status:'Active',address:'Muntinlupa, PH'},
+  {id:'EMP-012',fname:'Carla',lname:'Navarro',position:'Logistics Officer',dept:'Operations',email:'carla.n@ems.ph',contact:'09282345678',hired:'2023-08-22',status:'Inactive',address:'Valenzuela, PH'},
+  {id:'EMP-013',fname:'Diego',lname:'Aquino',position:'Systems Admin',dept:'IT',email:'diego.a@ems.ph',contact:'09293456789',hired:'2020-02-14',status:'Active',address:'Navotas, PH'},
+  {id:'EMP-014',fname:'Sofia',lname:'Domingo',position:'Executive Assistant',dept:'Admin',email:'sofia.d@ems.ph',contact:'09304567890',hired:'2022-11-30',status:'On Leave',address:'Malabon, PH'}
+];
+
+/* ═══════════════ PAGINATION ═══════════════ */
+var currentPage = 1;
+var rowsPerPage  = 10;
+var filteredData = employees.slice();
+var deptFilter   = 'All';
+var statusFilter = 'All';
+
+function getDeptClass(dept) {
+  var map = {IT:'badge-it',HR:'badge-hr',Finance:'badge-finance',Marketing:'badge-marketing',Operations:'badge-operations',Admin:'badge-admin'};
+  return map[dept] || 'badge-default';
+}
+function getStatusClass(st) {
+  var map = {Active:'status-active',Inactive:'status-inactive','On Leave':'status-onleave',Probation:'status-probation'};
+  return map[st] || '';
+}
+function getStatusIcon(st) {
+  var map = {Active:'ok-circle',Inactive:'remove-circle','On Leave':'time',Probation:'hourglass'};
+  return map[st] || 'minus-sign';
+}
+function initials(fn,ln){ return (fn[0]+(ln[0]||'')).toUpperCase(); }
+function avatarColor(i){ return colors[i % colors.length]; }
+
+function renderTable() {
+  var start  = (currentPage-1)*rowsPerPage;
+  var slice  = filteredData.slice(start, start+rowsPerPage);
+  var tbody  = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  if(slice.length === 0){
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted" style="padding:30px;font-size:14px;"><span class="glyphicon glyphicon-search"></span> No employees found.</td></tr>';
+    return;
+  }
+  slice.forEach(function(emp, idx){
+    var globalIdx = employees.indexOf(emp);
+    var row = document.createElement('tr');
+    row.style.cursor = 'pointer';
+    row.innerHTML =
+      '<td style="font-weight:700;color:#666;">'+(start+idx+1)+'</td>'+
+      '<td>'+
+        '<span class="emp-avatar" style="background:'+avatarColor(globalIdx)+'">'+initials(emp.fname,emp.lname)+'</span>'+
+        '<span class="emp-name">'+emp.fname+' '+emp.lname+'</span><br>'+
+        '<small class="emp-id">'+emp.id+'</small>'+
+      '</td>'+
+      '<td><span class="badge-position">'+emp.position+'</span></td>'+
+      '<td><span class="badge-dept '+getDeptClass(emp.dept)+'">'+emp.dept+'</span></td>'+
+      '<td style="font-size:12px;">'+
+        '<span class="glyphicon glyphicon-earphone" style="color:#666;margin-right:3px;"></span>'+emp.contact+'<br>'+
+        '<span class="glyphicon glyphicon-envelope" style="color:#666;margin-right:3px;"></span><span style="font-size:11px;">'+emp.email+'</span>'+
+      '</td>'+
+      '<td style="font-size:12px;white-space:nowrap;"><span class="glyphicon glyphicon-calendar" style="color:#999;margin-right:3px;"></span>'+emp.hired+'</td>'+
+      '<td>'+
+        '<span class="status-badge '+getStatusClass(emp.status)+'">'+
+          '<span class="glyphicon glyphicon-'+getStatusIcon(emp.status)+'"></span> '+emp.status+
+        '</span>'+
+      '</td>'+
+      '<td style="white-space:nowrap;">'+
+        '<button class="btn btn-info btn-action" onclick="viewEmp('+globalIdx+',event)" title="View">'+
+          '<span class="glyphicon glyphicon-eye-open"></span>'+
+        '</button>'+
+        '<button class="btn btn-warning btn-action" onclick="editEmpModal('+globalIdx+',event)" title="Edit">'+
+          '<span class="glyphicon glyphicon-edit"></span>'+
+        '</button>'+
+        '<button class="btn btn-danger btn-action" onclick="confirmDeleteById('+globalIdx+',event)" title="Delete">'+
+          '<span class="glyphicon glyphicon-trash"></span>'+
+        '</button>'+
+      '</td>';
+    row.addEventListener('click', function(){ loadProfile(globalIdx); });
+    tbody.appendChild(row);
+  });
+  document.getElementById('pageInfo').textContent =
+    'Showing '+(filteredData.length?start+1:0)+'–'+Math.min(start+rowsPerPage,filteredData.length)+' of '+filteredData.length;
+  renderPagination();
+}
+
+function renderPagination(){
+  var totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1;
+  var bar = document.getElementById('paginationBar');
+  bar.innerHTML = '';
+  function li(label, page, active, disabled){
+    var el = document.createElement('li');
+    if(active) el.className = 'active';
+    if(disabled) el.className = 'disabled';
+    var a = document.createElement('a');
+    a.href = '#';
+    a.innerHTML = label;
+    if(!disabled && !active){
+      a.addEventListener('click', function(e){ e.preventDefault(); currentPage=page; renderTable(); });
+    } else {
+      a.addEventListener('click', function(e){ e.preventDefault(); });
+    }
+    el.appendChild(a);
+    bar.appendChild(el);
+  }
+  li('<span class="glyphicon glyphicon-chevron-left"></span>', currentPage-1, false, currentPage===1);
+  for(var i=1;i<=totalPages;i++) li(i, i, i===currentPage, false);
+  li('<span class="glyphicon glyphicon-chevron-right"></span>', currentPage+1, false, currentPage===totalPages);
+}
+
+/* ═══════════════ FILTERS ═══════════════ */
+function applyFilters(){
+  var q = document.getElementById('searchInput').value.toLowerCase();
+  filteredData = employees.filter(function(e){
+    var nameMatch = (e.fname+' '+e.lname+' '+e.id+' '+e.position+' '+e.email).toLowerCase().indexOf(q) > -1;
+    var deptMatch = deptFilter==='All' || e.dept===deptFilter;
+    var statMatch = statusFilter==='All' || e.status===statusFilter;
+    return nameMatch && deptMatch && statMatch;
+  });
+  currentPage = 1;
+  document.getElementById('filterLabel').textContent = deptFilter+' / '+statusFilter;
+  renderTable();
+}
+function filterTable(){ applyFilters(); }
+function setDeptFilter(d){ deptFilter=d; applyFilters(); }
+function setStatusFilter(s){ statusFilter=s; applyFilters(); }
+
+/* ═══════════════ PROFILE ═══════════════ */
+function loadProfile(i){
+  var e = employees[i];
+  document.getElementById('profileAvatar').textContent = initials(e.fname,e.lname);
+  document.getElementById('profileAvatar').style.color = avatarColor(i);
+  document.getElementById('profileName').textContent = e.fname+' '+e.lname;
+  document.getElementById('profilePos').textContent = e.position;
+  var sb = document.getElementById('profileStatus');
+  sb.className = 'status-badge '+getStatusClass(e.status);
+  sb.innerHTML = '<span class="glyphicon glyphicon-'+getStatusIcon(e.status)+'"></span> '+e.status;
+  document.getElementById('pdDept').textContent = e.dept;
+  document.getElementById('pdEmail').textContent = e.email;
+  document.getElementById('pdContact').textContent = e.contact;
+  document.getElementById('pdHired').textContent = e.hired;
+  document.getElementById('pdAddress').textContent = e.address;
+}
+
+/* ═══════════════ VIEW MODAL ═══════════════ */
+function viewEmp(i, event){
+  event.stopPropagation();
+  var e = employees[i];
+  document.getElementById('viewModalBody').innerHTML =
+    '<div class="text-center" style="margin-bottom:16px;">'+
+      '<div class="emp-avatar" style="background:'+avatarColor(i)+';width:60px;height:60px;font-size:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;">'+initials(e.fname,e.lname)+'</div>'+
+      '<h4 style="margin:8px 0 4px;font-weight:800;color:#1a237e;">'+e.fname+' '+e.lname+'</h4>'+
+      '<span class="badge-position">'+e.position+'</span>'+
+    '</div>'+
+    '<table class="table table-condensed table-bordered">'+
+      '<tr><th style="width:35%">Employee ID</th><td>'+e.id+'</td></tr>'+
+      '<tr><th>Department</th><td><span class="badge-dept '+getDeptClass(e.dept)+'">'+e.dept+'</span></td></tr>'+
+      '<tr><th>Email</th><td>'+e.email+'</td></tr>'+
+      '<tr><th>Contact</th><td>'+e.contact+'</td></tr>'+
+      '<tr><th>Date Hired</th><td>'+e.hired+'</td></tr>'+
+      '<tr><th>Status</th><td><span class="status-badge '+getStatusClass(e.status)+'"><span class="glyphicon glyphicon-'+getStatusIcon(e.status)+'"></span> '+e.status+'</span></td></tr>'+
+      '<tr><th>Address</th><td>'+e.address+'</td></tr>'+
+    '</table>';
+  $('#viewModal').modal('show');
+}
+
+/* ═══════════════ ADD EMPLOYEE ═══════════════ */
+function addEmployee(){
+  var fn = document.getElementById('addFirstName').value.trim();
+  var ln = document.getElementById('addLastName').value.trim();
+  var pos= document.getElementById('addPosition').value.trim();
+  var dept = document.getElementById('addDept').value;
+  var email = document.getElementById('addEmail').value.trim();
+  var contact = document.getElementById('addContact').value.trim();
+  var hired = document.getElementById('addHired').value;
+  var status = document.getElementById('addStatus').value;
+  var address = document.getElementById('addAddress').value.trim();
+  if(!fn||!ln||!pos||!dept){
+    alert('Please fill in all required fields (name, position, department).');
+    return;
+  }
+  var newId = 'EMP-'+(String(employees.length+1).padStart(3,'0'));
+  employees.push({id:newId,fname:fn,lname:ln,position:pos,dept:dept,email:email||fn.toLowerCase()+'.'+ln.toLowerCase()+'@ems.ph',contact:contact,hired:hired||new Date().toISOString().split('T')[0],status:status,address:address});
+  filteredData = employees.slice();
+  renderTable();
+  $('#addEmployeeModal').modal('hide');
+  showAlert('success','Employee <strong>'+fn+' '+ln+'</strong> added successfully!');
+  // clear
+  ['addFirstName','addLastName','addPosition','addEmail','addContact','addHired','addAddress'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('addDept').selectedIndex=0;
+  document.getElementById('addStatus').selectedIndex=0;
+}
+
+/* ═══════════════ EDIT ═══════════════ */
+var editingIndex = 0;
+function editEmpModal(i, event){
+  event.stopPropagation();
+  editingIndex = i;
+  var e = employees[i];
+  document.getElementById('editFirstName').value = e.fname;
+  document.getElementById('editLastName').value = e.lname;
+  document.getElementById('editPosition').value = e.position;
+  document.getElementById('editContact').value = e.contact;
+  var ds = document.getElementById('editDept');
+  for(var k=0;k<ds.options.length;k++) if(ds.options[k].value===e.dept){ ds.selectedIndex=k; break; }
+  var ss = document.getElementById('editStatus');
+  for(var k=0;k<ss.options.length;k++) if(ss.options[k].value===e.status){ ss.selectedIndex=k; break; }
+  $('#editEmployeeModal').modal('show');
+}
+function saveEdit(){
+  var e = employees[editingIndex];
+  e.fname = document.getElementById('editFirstName').value;
+  e.lname = document.getElementById('editLastName').value;
+  e.position = document.getElementById('editPosition').value;
+  e.contact = document.getElementById('editContact').value;
+  e.dept = document.getElementById('editDept').value;
+  e.status = document.getElementById('editStatus').value;
+  applyFilters();
+  loadProfile(editingIndex);
+  $('#editEmployeeModal').modal('hide');
+  showAlert('success','Employee record updated successfully!');
+}
+
+/* ═══════════════ DELETE ═══════════════ */
+var deleteIndex = -1;
+function confirmDelete(){ deleteIndex = editingIndex; $('#deleteModal').modal('show'); }
+function confirmDeleteById(i, event){ event.stopPropagation(); deleteIndex=i; $('#deleteModal').modal('show'); }
+function deleteEmployee(){
+  if(deleteIndex > -1){
+    var name = employees[deleteIndex].fname+' '+employees[deleteIndex].lname;
+    employees.splice(deleteIndex,1);
+    applyFilters();
+    loadProfile(0);
+    $('#deleteModal').modal('hide');
+    showAlert('danger','Employee <strong>'+name+'</strong> has been deleted.');
+  }
+}
+
+/* ═══════════════ DYNAMIC ALERT ═══════════════ */
+function showAlert(type, msg){
+  var icon = {success:'ok-circle',danger:'remove-circle',warning:'warning-sign',info:'info-sign'}[type];
+  var el = document.createElement('div');
+  el.className = 'alert alert-custom alert-'+type+' alert-dismissible fade in';
+  el.innerHTML = '<button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>'+
+    '<span class="glyphicon glyphicon-'+icon+'"></span> '+msg;
+  document.getElementById('alertsArea').appendChild(el);
+  setTimeout(function(){ $(el).alert('close'); }, 4000);
+}
+
+/* ═══════════════ EXPORT CSV ═══════════════ */
+function exportCSV(){
+  var rows = [['ID','First Name','Last Name','Position','Department','Email','Contact','Date Hired','Status','Address']];
+  employees.forEach(function(e){ rows.push([e.id,e.fname,e.lname,e.position,e.dept,e.email,e.contact,e.hired,e.status,e.address]); });
+  var csv = rows.map(function(r){ return r.join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'employees.csv';
+  a.click();
+}
+
+function printPage(){ window.print(); }
+
+/* ═══════════════ DATETIME ═══════════════ */
+function updateClock(){
+  var now = new Date();
+  document.getElementById('liveDatetime').textContent = now.toLocaleDateString('en-PH',{weekday:'short',year:'numeric',month:'long',day:'numeric'})+' '+now.toLocaleTimeString('en-PH');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ═══════════════ INIT ═══════════════ */
+applyFilters();
+loadProfile(0);
+</script>
+</body>
+</html>

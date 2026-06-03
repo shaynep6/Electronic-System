@@ -1,0 +1,1178 @@
+import { useState, useEffect, useRef } from "react";
+
+const INITIAL_PRODUCTS = [
+  { id: 1, name: "Samsung Galaxy A55 5G", category: "Mobile Phones", price: 18999, stock: 25, image: "📱", description: "6.6\" AMOLED, 50MP camera, 5000mAh battery", sales: 42 },
+  { id: 2, name: "Apple iPhone 16", category: "Mobile Phones", price: 65990, stock: 10, image: "📱", description: "A18 chip, 48MP camera, Dynamic Island", sales: 38 },
+  { id: 3, name: "ASUS VivoBook 15", category: "Laptops", price: 35999, stock: 15, image: "💻", description: "Intel i5, 8GB RAM, 512GB SSD, 15.6\" FHD", sales: 27 },
+  { id: 4, name: "Lenovo IdeaPad Slim 5", category: "Laptops", price: 42999, stock: 8, image: "💻", description: "Ryzen 7, 16GB RAM, 1TB SSD", sales: 19 },
+  { id: 5, name: "Sony WH-1000XM5", category: "Audio", price: 17999, stock: 30, image: "🎧", description: "Industry-leading noise canceling, 30hr battery", sales: 55 },
+  { id: 6, name: "JBL Charge 5", category: "Audio", price: 7499, stock: 40, image: "🔊", description: "Portable BT speaker, IP67, 20hr playtime", sales: 61 },
+  { id: 7, name: "Samsung 55\" 4K Smart TV", category: "TVs", price: 39999, stock: 6, image: "📺", description: "Crystal UHD, Tizen OS, HDR10+", sales: 14 },
+  { id: 8, name: "LG 43\" LED TV", category: "TVs", price: 19999, stock: 12, image: "📺", description: "Full HD, WebOS, AI ThinQ", sales: 22 },
+  { id: 9, name: "Logitech MX Master 3S", category: "Accessories", price: 4999, stock: 50, image: "🖱️", description: "Ergonomic wireless mouse, 8K DPI", sales: 78 },
+  { id: 10, name: "Mechanical Keyboard K7", category: "Accessories", price: 3299, stock: 35, image: "⌨️", description: "TKL, RGB backlit, Blue switches", sales: 66 },
+  { id: 11, name: "iPad Air M2", category: "Tablets", price: 54990, stock: 9, image: "📟", description: "11\" Liquid Retina, M2 chip, 256GB", sales: 17 },
+  { id: 12, name: "Samsung Galaxy Tab S9", category: "Tablets", price: 48999, stock: 11, image: "📟", description: "11\" AMOLED, Snapdragon 8 Gen 2", sales: 13 },
+];
+
+const INITIAL_USERS = [
+  { id: 1, name: "Juan dela Cruz", email: "juan@gmail.com", password: "juan123", role: "user", avatar: "JD" },
+];
+
+const ADMIN = { email: "admin@electrostore.com", password: "admin2024", role: "admin", name: "Admin", avatar: "AD" };
+
+const INITIAL_ORDERS = [
+  {
+    id: "ORD-001", userId: 1, items: [{ productId: 6, name: "JBL Charge 5", qty: 1, price: 7499 }],
+    total: 7499, status: "delivered", date: "2026-05-20", address: "Manila, PH"
+  },
+  {
+    id: "ORD-002", userId: 1, items: [{ productId: 9, name: "Logitech MX Master 3S", qty: 2, price: 4999 }],
+    total: 9998, status: "shipped", date: "2026-05-28", address: "Manila, PH"
+  },
+];
+
+const INITIAL_REVIEWS = [
+  { id: 1, productId: 6, userId: 1, userName: "Juan dela Cruz", rating: 5, comment: "Napakaganda ng tunog! Worth it talaga.", date: "2026-05-22" },
+  { id: 2, productId: 9, userId: 1, userName: "Juan dela Cruz", rating: 4, comment: "Very smooth and comfortable to use.", date: "2026-05-30" },
+];
+
+const INITIAL_FEEDBACK = [
+  { id: 1, userId: 1, userEmail: "juan@gmail.com", subject: "Great website!", message: "Love the new design and easy checkout process.", date: "2026-05-25", status: "read" },
+  { id: 2, userId: 1, userEmail: "juan@gmail.com", subject: "Delivery concern", message: "My order hasn't arrived yet after 5 days.", date: "2026-05-29", status: "unread" },
+];
+
+const CATEGORIES = ["All", "Mobile Phones", "Laptops", "Audio", "TVs", "Tablets", "Accessories"];
+
+export default function App() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [page, setPage] = useState("home");
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [users, setUsers] = useState(INITIAL_USERS);
+  const [orders, setOrders] = useState(INITIAL_ORDERS);
+  const [reviews, setReviews] = useState(INITIAL_REVIEWS);
+  const [feedback, setFeedback] = useState(INITIAL_FEEDBACK);
+  const [cart, setCart] = useState([]);
+  const [notifications, setNotifications] = useState([
+    { id: 1, message: "New feedback received from juan@gmail.com", time: "2 hours ago", read: false },
+    { id: 2, message: "Order ORD-002 has been delivered", time: "1 day ago", read: false },
+  ]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [authMode, setAuthMode] = useState("login");
+  const [authForm, setAuthForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
+  const [authError, setAuthError] = useState("");
+  const [checkoutStep, setCheckoutStep] = useState(1);
+  const [checkoutForm, setCheckoutForm] = useState({ name: "", address: "", city: "", phone: "", payment: "cod" });
+  const [lastOrder, setLastOrder] = useState(null);
+  const [adminTab, setAdminTab] = useState("dashboard");
+  const [productForm, setProductForm] = useState(null);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: "" });
+  const [feedbackForm, setFeedbackForm] = useState({ subject: "", message: "" });
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  const showToast = (msg, type = "success") => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const filteredProducts = products.filter(p => {
+    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === "All" || p.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const addToCart = (product) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === product.id);
+      if (existing) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i);
+      return [...prev, { ...product, qty: 1 }];
+    });
+    showToast(`${product.name} added to cart!`);
+  };
+
+  const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));
+  const updateQty = (id, qty) => {
+    if (qty < 1) return removeFromCart(id);
+    setCart(prev => prev.map(i => i.id === id ? { ...i, qty } : i));
+  };
+  const cartTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const cartCount = cart.reduce((s, i) => s + i.qty, 0);
+  const unreadNotifs = notifications.filter(n => !n.read).length;
+  const unreadFeedback = feedback.filter(f => f.status === "unread").length;
+
+  const handleLogin = () => {
+    setAuthError("");
+    if (authForm.email === ADMIN.email && authForm.password === ADMIN.password) {
+      setCurrentUser({ ...ADMIN });
+      setPage("admin");
+      setAuthForm({ name: "", email: "", password: "", confirmPassword: "" });
+      showToast("Welcome back, Admin!");
+      return;
+    }
+    const user = users.find(u => u.email === authForm.email && u.password === authForm.password);
+    if (user) {
+      setCurrentUser(user);
+      setPage("home");
+      setAuthForm({ name: "", email: "", password: "", confirmPassword: "" });
+      showToast(`Welcome back, ${user.name}!`);
+    } else {
+      setAuthError("Invalid email or password.");
+    }
+  };
+
+  const handleRegister = () => {
+    setAuthError("");
+    if (!authForm.name || !authForm.email || !authForm.password) return setAuthError("Please fill all fields.");
+    if (authForm.password !== authForm.confirmPassword) return setAuthError("Passwords do not match.");
+    if (users.find(u => u.email === authForm.email)) return setAuthError("Email already registered.");
+    const newUser = {
+      id: users.length + 2, name: authForm.name, email: authForm.email,
+      password: authForm.password, role: "user",
+      avatar: authForm.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2)
+    };
+    setUsers(prev => [...prev, newUser]);
+    setCurrentUser(newUser);
+    setPage("home");
+    setAuthForm({ name: "", email: "", password: "", confirmPassword: "" });
+    showToast(`Account created! Welcome, ${newUser.name}!`);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setCart([]);
+    setPage("home");
+    showToast("Logged out successfully.");
+  };
+
+  const handleCheckout = () => {
+    const newOrder = {
+      id: `ORD-${String(orders.length + 1).padStart(3, "0")}`,
+      userId: currentUser.id,
+      items: cart.map(i => ({ productId: i.id, name: i.name, qty: i.qty, price: i.price })),
+      total: cartTotal,
+      status: "pending",
+      date: new Date().toISOString().split("T")[0],
+      address: `${checkoutForm.address}, ${checkoutForm.city}`,
+      payment: checkoutForm.payment,
+    };
+    setOrders(prev => [...prev, newOrder]);
+    setLastOrder(newOrder);
+    setCart([]);
+    setCheckoutStep(1);
+    setPage("receipt");
+    setNotifications(prev => [
+      { id: prev.length + 1, message: `New order ${newOrder.id} placed by ${currentUser.name}`, time: "just now", read: false },
+      ...prev
+    ]);
+    showToast("Order placed successfully!");
+  };
+
+  const submitReview = (productId) => {
+    if (!reviewForm.comment.trim()) return showToast("Please write a review.", "error");
+    const newReview = {
+      id: reviews.length + 1, productId, userId: currentUser.id,
+      userName: currentUser.name, rating: reviewForm.rating,
+      comment: reviewForm.comment, date: new Date().toISOString().split("T")[0]
+    };
+    setReviews(prev => [...prev, newReview]);
+    setReviewForm({ rating: 5, comment: "" });
+    showToast("Review submitted! Thank you.");
+  };
+
+  const submitFeedback = () => {
+    if (!feedbackForm.subject || !feedbackForm.message) return showToast("Please fill all fields.", "error");
+    const newFeedback = {
+      id: feedback.length + 1, userId: currentUser.id, userEmail: currentUser.email,
+      subject: feedbackForm.subject, message: feedbackForm.message,
+      date: new Date().toISOString().split("T")[0], status: "unread"
+    };
+    setFeedback(prev => [...prev, newFeedback]);
+    setFeedbackForm({ subject: "", message: "" });
+    setNotifications(prev => [
+      { id: prev.length + 1, message: `New feedback: "${feedbackForm.subject}" from ${currentUser.email}`, time: "just now", read: false },
+      ...prev
+    ]);
+    showToast("Feedback sent! Thank you.");
+  };
+
+  const deleteProduct = (id) => {
+    setProducts(prev => prev.filter(p => p.id !== id));
+    showToast("Product deleted.");
+  };
+
+  const saveProduct = () => {
+    if (!productForm.name || !productForm.price) return showToast("Fill required fields.", "error");
+    if (productForm.id) {
+      setProducts(prev => prev.map(p => p.id === productForm.id ? { ...productForm, price: Number(productForm.price), stock: Number(productForm.stock) } : p));
+      showToast("Product updated!");
+    } else {
+      setProducts(prev => [...prev, {
+        ...productForm, id: prev.length + 1,
+        price: Number(productForm.price), stock: Number(productForm.stock), sales: 0
+      }]);
+      showToast("Product added!");
+    }
+    setProductForm(null);
+  };
+
+  const s = { fontFamily: "'Segoe UI', sans-serif" };
+
+  // ── STYLES ──────────────────────────────────────────────────────────
+  const css = `
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; }
+    :root {
+      --primary: #0066ff;
+      --primary-dark: #0050cc;
+      --accent: #00d4aa;
+      --dark: #0a0f1e;
+      --dark2: #111827;
+      --card: #1a2035;
+      --border: rgba(255,255,255,0.08);
+      --text: #e8eaf0;
+      --muted: #8892a4;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    .app { min-height: 100vh; background: var(--dark); color: var(--text); }
+    .nav { background: var(--dark2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 60px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #0066ff, #00d4aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; white-space: nowrap; }
+    .nav-search { flex: 1; max-width: 400px; position: relative; }
+    .nav-search input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px 8px 36px; color: var(--text); font-size: 14px; outline: none; }
+    .nav-search input:focus { border-color: var(--primary); }
+    .nav-search .si { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.06); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-icon { padding: 8px; border-radius: 8px; background: transparent; border: 1px solid var(--border); color: var(--text); cursor: pointer; position: relative; font-size: 16px; }
+    .btn-icon:hover { background: rgba(255,255,255,0.06); }
+    .badge { position: absolute; top: -4px; right: -4px; background: var(--danger); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: white; cursor: pointer; flex-shrink: 0; }
+    .main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg, #0a0f2e 0%, #001a4d 50%, #001a2e 100%); border-radius: 16px; padding: 48px 40px; margin-bottom: 32px; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; right: -50px; top: -50px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(0,102,255,0.2) 0%, transparent 70%); }
+    .hero h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+    .hero h1 span { background: linear-gradient(135deg, #0066ff, #00d4aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 24px; scrollbar-width: none; }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; font-size: 13px; transition: all 0.2s; }
+    .cat-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .cat-btn:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .product-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+    .product-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .product-emoji { font-size: 48px; text-align: center; padding: 16px; background: rgba(255,255,255,0.04); border-radius: 8px; margin-bottom: 12px; }
+    .product-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; line-height: 1.3; }
+    .product-cat { font-size: 11px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .product-price { font-size: 18px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+    .product-stock { font-size: 11px; color: var(--muted); }
+    .stars { color: #f59e0b; font-size: 14px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: var(--dark2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; }
+    .modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-size: 14px; outline: none; font-family: inherit; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group select option { background: var(--dark2); }
+    .auth-page { min-height: 100vh; background: var(--dark); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .auth-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 400px; }
+    .auth-logo { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 24px; background: linear-gradient(135deg, #0066ff, #00d4aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .auth-tabs { display: flex; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 3px; margin-bottom: 24px; }
+    .auth-tab { flex: 1; padding: 8px; text-align: center; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; color: var(--muted); }
+    .auth-tab.active { background: var(--primary); color: white; }
+    .error-msg { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 10px 12px; color: #fca5a5; font-size: 13px; margin-bottom: 16px; }
+    .cart-page { max-width: 900px; margin: 0 auto; padding: 24px; }
+    .cart-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .cart-total { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 20px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 6px; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .checkout-steps { display: flex; gap: 0; margin-bottom: 28px; }
+    .step { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 500; border-bottom: 2px solid var(--border); color: var(--muted); }
+    .step.active { border-color: var(--primary); color: var(--primary); }
+    .step.done { border-color: var(--success); color: var(--success); }
+    .receipt { background: var(--dark2); border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 600px; margin: 0 auto; }
+    .receipt-header { text-align: center; margin-bottom: 24px; }
+    .receipt-check { width: 56px; height: 56px; border-radius: 50%; background: rgba(34,197,94,0.15); border: 2px solid var(--success); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px; }
+    .receipt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .receipt-table td { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .receipt-table td:last-child { text-align: right; }
+    .admin-layout { display: flex; min-height: calc(100vh - 60px); }
+    .admin-sidebar { width: 220px; background: var(--dark2); border-right: 1px solid var(--border); padding: 20px 12px; flex-shrink: 0; }
+    .admin-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--muted); transition: all 0.2s; margin-bottom: 4px; position: relative; }
+    .admin-nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .admin-nav-item.active { background: rgba(0,102,255,0.15); color: var(--primary); }
+    .admin-content { flex: 1; padding: 24px; overflow-x: auto; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; }
+    .stat-value.blue { color: var(--primary); }
+    .stat-value.green { color: var(--success); }
+    .stat-value.yellow { color: var(--warning); }
+    .stat-value.red { color: var(--danger); }
+    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .data-table th { background: rgba(255,255,255,0.04); padding: 12px 16px; text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+    .data-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .pill-pending { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .pill-shipped { background: rgba(0,102,255,0.15); color: #60a5fa; }
+    .pill-delivered { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .pill-unread { background: rgba(239,68,68,0.15); color: #f87171; }
+    .pill-read { background: rgba(255,255,255,0.06); color: var(--muted); }
+    .chart-bar-wrap { display: flex; gap: 8px; align-items: flex-end; height: 120px; }
+    .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .chart-bar { width: 100%; background: linear-gradient(to top, var(--primary), var(--accent)); border-radius: 4px 4px 0 0; min-width: 20px; transition: all 0.3s; }
+    .chart-bar-label { font-size: 10px; color: var(--muted); }
+    .notif-panel { position: absolute; right: 0; top: calc(100% + 8px); width: 320px; background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; z-index: 300; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    .notif-item { padding: 10px; border-radius: 8px; margin-bottom: 6px; background: rgba(255,255,255,0.03); cursor: pointer; }
+    .notif-item:hover { background: rgba(255,255,255,0.06); }
+    .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--dark2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 20px; font-size: 14px; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px; max-width: 320px; animation: slideIn 0.3s ease; }
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .payment-option { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; margin-bottom: 8px; }
+    .payment-option.selected { border-color: var(--primary); background: rgba(0,102,255,0.08); }
+    .radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .radio-dot.checked { border-color: var(--primary); background: var(--primary); }
+    .radio-dot.checked::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: white; }
+    .tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.04); border-radius: 10px; padding: 3px; margin-bottom: 20px; }
+    .tab { flex: 1; padding: 8px 12px; text-align: center; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: all 0.2s; }
+    .tab.active { background: var(--primary); color: white; }
+    @media print { .nav, .btn, .admin-sidebar { display: none !important; } }
+  `;
+
+  // ── AUTH PAGE ───────────────────────────────────────────────────────
+  if (!currentUser && (page === "auth" || page !== "home")) {
+    return (
+      <>
+        <style>{css}</style>
+        <div className="auth-page">
+          <div className="auth-card">
+            <div className="auth-logo">⚡ ElectroStore</div>
+            <div className="auth-tabs">
+              <div className={`auth-tab ${authMode === "login" ? "active" : ""}`} onClick={() => { setAuthMode("login"); setAuthError(""); }}>Login</div>
+              <div className={`auth-tab ${authMode === "register" ? "active" : ""}`} onClick={() => { setAuthMode("register"); setAuthError(""); }}>Register</div>
+            </div>
+            {authError && <div className="error-msg">{authError}</div>}
+            {authMode === "register" && (
+              <div className="form-group">
+                <label>Full Name</label>
+                <input placeholder="Juan dela Cruz" value={authForm.name} onChange={e => setAuthForm(p => ({ ...p, name: e.target.value }))} />
+              </div>
+            )}
+            <div className="form-group">
+              <label>Email Address</label>
+              <input type="email" placeholder="email@example.com" value={authForm.email} onChange={e => setAuthForm(p => ({ ...p, email: e.target.value }))} />
+            </div>
+            <div className="form-group">
+              <label>Password</label>
+              <input type="password" placeholder="••••••••" value={authForm.password} onChange={e => setAuthForm(p => ({ ...p, password: e.target.value }))} />
+            </div>
+            {authMode === "register" && (
+              <div className="form-group">
+                <label>Confirm Password</label>
+                <input type="password" placeholder="••••••••" value={authForm.confirmPassword} onChange={e => setAuthForm(p => ({ ...p, confirmPassword: e.target.value }))} />
+              </div>
+            )}
+            <button className="btn btn-primary" style={{ width: "100%", justifyContent: "center", padding: "12px" }}
+              onClick={authMode === "login" ? handleLogin : handleRegister}>
+              {authMode === "login" ? "Sign In" : "Create Account"}
+            </button>
+            <div style={{ textAlign: "center", marginTop: 16, fontSize: 13, color: "var(--muted)" }}>
+              <div style={{ marginBottom: 8 }}>Demo: juan@gmail.com / juan123</div>
+              <div>Admin: admin@electrostore.com / admin2024</div>
+            </div>
+            <button className="btn btn-ghost" style={{ width: "100%", justifyContent: "center", marginTop: 12 }} onClick={() => setPage("home")}>
+              ← Continue as Guest
+            </button>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // ── NAVBAR ──────────────────────────────────────────────────────────
+  const Navbar = () => (
+    <nav className="nav">
+      <div className="nav-brand" onClick={() => setPage("home")}>⚡ ElectroStore</div>
+      {currentUser?.role !== "admin" && (
+        <div className="nav-search">
+          <span className="si">🔍</span>
+          <input placeholder="Search products..." value={searchQuery}
+            onChange={e => { setSearchQuery(e.target.value); if (page !== "home") setPage("home"); }} />
+        </div>
+      )}
+      <div className="nav-actions">
+        {currentUser?.role !== "admin" && (
+          <button className="btn-icon" onClick={() => setPage("cart")}>
+            🛒
+            {cartCount > 0 && <span className="badge">{cartCount}</span>}
+          </button>
+        )}
+        {currentUser && (
+          <div style={{ position: "relative" }}>
+            <button className="btn-icon" onClick={() => setShowNotifications(p => !p)}>
+              🔔
+              {unreadNotifs > 0 && <span className="badge">{unreadNotifs}</span>}
+            </button>
+            {showNotifications && (
+              <div className="notif-panel">
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 13, fontWeight: 600 }}>
+                  <span>Notifications</span>
+                  <span style={{ cursor: "pointer", color: "var(--primary)", fontSize: 12 }}
+                    onClick={() => setNotifications(p => p.map(n => ({ ...n, read: true })))}>Mark all read</span>
+                </div>
+                {notifications.length === 0 && <div style={{ textAlign: "center", color: "var(--muted)", padding: "16px", fontSize: 13 }}>No notifications</div>}
+                {notifications.map(n => (
+                  <div key={n.id} className="notif-item" onClick={() => setNotifications(p => p.map(x => x.id === n.id ? { ...x, read: true } : x))}>
+                    <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                      {!n.read && <div className="notif-dot" style={{ marginTop: 5 }} />}
+                      <div>
+                        <div style={{ fontSize: 13, lineHeight: 1.4 }}>{n.message}</div>
+                        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 3 }}>{n.time}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {currentUser ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div className="avatar" onClick={() => setPage(currentUser.role === "admin" ? "admin" : "profile")} title={currentUser.name}>{currentUser.avatar}</div>
+            <button className="btn btn-ghost btn-sm" onClick={handleLogout}>Logout</button>
+          </div>
+        ) : (
+          <button className="btn btn-primary btn-sm" onClick={() => setPage("auth")}>Login / Register</button>
+        )}
+      </div>
+    </nav>
+  );
+
+  // ── HOME PAGE ───────────────────────────────────────────────────────
+  if (page === "home") {
+    const topSales = [...products].sort((a, b) => b.sales - a.sales).slice(0, 3);
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app" onClick={() => setShowNotifications(false)}>
+          <Navbar />
+          <div className="main">
+            <div className="hero">
+              <h1>Your <span>Electronics</span> Store</h1>
+              <p>Premium gadgets & electronics at the best prices in the Philippines</p>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button className="btn btn-primary" onClick={() => document.querySelector(".cat-bar")?.scrollIntoView({ behavior: "smooth" })}>Shop Now</button>
+                {!currentUser && <button className="btn btn-ghost" onClick={() => setPage("auth")}>Create Account</button>}
+              </div>
+            </div>
+            {/* Top Sales Banner */}
+            <div style={{ display: "flex", gap: 12, marginBottom: 24, overflow: "auto" }}>
+              {topSales.map((p, i) => (
+                <div key={p.id} onClick={() => { setSelectedProduct(p); setPage("product"); }}
+                  style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: "12px 16px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer", minWidth: 200, flex: 1 }}>
+                  <span style={{ fontSize: 28 }}>{["🥇", "🥈", "🥉"][i]}</span>
+                  <div>
+                    <div style={{ fontSize: 11, color: "var(--muted)", textTransform: "uppercase" }}>Top #{i + 1}</div>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</div>
+                    <div style={{ fontSize: 13, color: "var(--accent)" }}>₱{p.price.toLocaleString()}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="cat-bar">
+              {CATEGORIES.map(c => (
+                <button key={c} className={`cat-btn ${selectedCategory === c ? "active" : ""}`} onClick={() => setSelectedCategory(c)}>{c}</button>
+              ))}
+            </div>
+            {searchQuery && <div style={{ marginBottom: 12, fontSize: 14, color: "var(--muted)" }}>Results for "<strong style={{ color: "var(--text)" }}>{searchQuery}</strong>" — {filteredProducts.length} product(s)</div>}
+            <div className="grid-3">
+              {filteredProducts.map(p => {
+                const pReviews = reviews.filter(r => r.productId === p.id);
+                const avg = pReviews.length ? (pReviews.reduce((s, r) => s + r.rating, 0) / pReviews.length).toFixed(1) : null;
+                return (
+                  <div key={p.id} className="product-card" onClick={() => { setSelectedProduct(p); setPage("product"); }}>
+                    <div className="product-emoji">{p.image}</div>
+                    <div className="product-cat">{p.category}</div>
+                    <div className="product-name">{p.name}</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>{p.description}</div>
+                    {avg && <div className="stars" style={{ fontSize: 12, marginBottom: 6 }}>{"★".repeat(Math.round(avg))}{"☆".repeat(5 - Math.round(avg))} <span style={{ color: "var(--muted)" }}>({pReviews.length})</span></div>}
+                    <div className="product-price">₱{p.price.toLocaleString()}</div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div className="product-stock">{p.stock > 0 ? `${p.stock} in stock` : <span style={{ color: "var(--danger)" }}>Out of stock</span>}</div>
+                      <button className="btn btn-primary btn-sm" onClick={e => { e.stopPropagation(); if (p.stock > 0) addToCart(p); }}
+                        disabled={p.stock === 0} style={{ opacity: p.stock === 0 ? 0.5 : 1 }}>Add to Cart</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {filteredProducts.length === 0 && (
+              <div className="empty-state"><div className="icon">🔍</div><div>No products found.</div></div>
+            )}
+          </div>
+        </div>
+        {toast && <div className={`toast ${toast.type}`}>{toast.type === "success" ? "✅" : "❌"} {toast.msg}</div>}
+      </>
+    );
+  }
+
+  // ── PRODUCT DETAIL ──────────────────────────────────────────────────
+  if (page === "product" && selectedProduct) {
+    const p = selectedProduct;
+    const pReviews = reviews.filter(r => r.productId === p.id);
+    const avg = pReviews.length ? (pReviews.reduce((s, r) => s + r.rating, 0) / pReviews.length).toFixed(1) : null;
+    const alreadyReviewed = currentUser && pReviews.some(r => r.userId === currentUser.id);
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app">
+          <Navbar />
+          <div className="main" style={{ maxWidth: 900 }}>
+            <button className="btn btn-ghost btn-sm" style={{ marginBottom: 16 }} onClick={() => setPage("home")}>← Back</button>
+            <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 16, padding: 24, marginBottom: 20 }}>
+              <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
+                <div style={{ fontSize: 80, padding: 24, background: "rgba(255,255,255,0.04)", borderRadius: 12, textAlign: "center", flex: "0 0 auto" }}>{p.image}</div>
+                <div style={{ flex: 1, minWidth: 240 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", marginBottom: 4 }}>{p.category}</div>
+                  <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>{p.name}</h1>
+                  <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 12 }}>{p.description}</p>
+                  {avg && <div className="stars" style={{ marginBottom: 12 }}>{"★".repeat(Math.round(avg))}{"☆".repeat(5 - Math.round(avg))} <strong>{avg}</strong> <span style={{ color: "var(--muted)", fontSize: 13 }}>({pReviews.length} reviews)</span></div>}
+                  <div style={{ fontSize: 28, fontWeight: 800, color: "var(--accent)", marginBottom: 12 }}>₱{p.price.toLocaleString()}</div>
+                  <div style={{ fontSize: 13, color: p.stock > 0 ? "var(--success)" : "var(--danger)", marginBottom: 16 }}>
+                    {p.stock > 0 ? `✓ In Stock (${p.stock} available)` : "✗ Out of Stock"}
+                  </div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button className="btn btn-primary" onClick={() => addToCart(p)} disabled={p.stock === 0}>🛒 Add to Cart</button>
+                    <button className="btn btn-ghost" onClick={() => { addToCart(p); setPage("cart"); }}>Buy Now</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* Reviews */}
+            <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
+              <div className="section-title">⭐ Reviews & Ratings</div>
+              {pReviews.length === 0 && <div style={{ color: "var(--muted)", fontSize: 14, marginBottom: 16 }}>No reviews yet. Be the first!</div>}
+              {pReviews.map(r => (
+                <div key={r.id} style={{ padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
+                  <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 6 }}>
+                    <div className="avatar" style={{ width: 28, height: 28, fontSize: 11 }}>{r.userName.split(" ").map(n => n[0]).join("").slice(0, 2)}</div>
+                    <strong style={{ fontSize: 14 }}>{r.userName}</strong>
+                    <div className="stars" style={{ fontSize: 13 }}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</div>
+                    <span style={{ fontSize: 11, color: "var(--muted)" }}>{r.date}</span>
+                  </div>
+                  <p style={{ fontSize: 14, color: "var(--muted)" }}>{r.comment}</p>
+                </div>
+              ))}
+              {currentUser && !alreadyReviewed && (
+                <div style={{ marginTop: 16 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Write a Review</div>
+                  <div className="form-group">
+                    <label>Rating</label>
+                    <select value={reviewForm.rating} onChange={e => setReviewForm(p => ({ ...p, rating: Number(e.target.value) }))}>
+                      {[5, 4, 3, 2, 1].map(r => <option key={r} value={r}>{r} Star{r > 1 ? "s" : ""} - {"★".repeat(r)}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Your Review</label>
+                    <textarea placeholder="Share your experience..." value={reviewForm.comment} onChange={e => setReviewForm(p => ({ ...p, comment: e.target.value }))} />
+                  </div>
+                  <button className="btn btn-primary" onClick={() => submitReview(p.id)}>Submit Review</button>
+                </div>
+              )}
+              {!currentUser && <div style={{ marginTop: 16, fontSize: 13, color: "var(--muted)" }}>
+                <button className="btn btn-ghost btn-sm" onClick={() => setPage("auth")}>Login to write a review</button>
+              </div>}
+              {alreadyReviewed && <div style={{ marginTop: 12, fontSize: 13, color: "var(--success)" }}>✓ You've already reviewed this product</div>}
+            </div>
+          </div>
+        </div>
+        {toast && <div className={`toast ${toast.type}`}>{toast.type === "success" ? "✅" : "❌"} {toast.msg}</div>}
+      </>
+    );
+  }
+
+  // ── CART ────────────────────────────────────────────────────────────
+  if (page === "cart") {
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app">
+          <Navbar />
+          <div className="cart-page">
+            <div className="section-title">🛒 Shopping Cart {cartCount > 0 && `(${cartCount} item${cartCount > 1 ? "s" : ""})`}</div>
+            {cart.length === 0 ? (
+              <div className="empty-state">
+                <div className="icon">🛒</div>
+                <div>Your cart is empty.</div>
+                <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => setPage("home")}>Browse Products</button>
+              </div>
+            ) : (
+              <>
+                {cart.map(item => (
+                  <div key={item.id} className="cart-item">
+                    <div style={{ fontSize: 32 }}>{item.image}</div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 600, fontSize: 14 }}>{item.name}</div>
+                      <div style={{ fontSize: 13, color: "var(--muted)" }}>{item.category}</div>
+                      <div style={{ fontSize: 15, color: "var(--accent)", fontWeight: 700, marginTop: 4 }}>₱{item.price.toLocaleString()}</div>
+                    </div>
+                    <div className="qty-ctrl">
+                      <button className="qty-btn" onClick={() => updateQty(item.id, item.qty - 1)}>−</button>
+                      <span style={{ minWidth: 24, textAlign: "center", fontWeight: 600 }}>{item.qty}</span>
+                      <button className="qty-btn" onClick={() => updateQty(item.id, item.qty + 1)}>+</button>
+                    </div>
+                    <div style={{ minWidth: 100, textAlign: "right", fontWeight: 700 }}>₱{(item.price * item.qty).toLocaleString()}</div>
+                    <button className="btn btn-danger btn-sm" onClick={() => removeFromCart(item.id)}>✕</button>
+                  </div>
+                ))}
+                <div className="cart-total">
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 14, color: "var(--muted)" }}>
+                    <span>Subtotal ({cartCount} items)</span><span>₱{cartTotal.toLocaleString()}</span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 14, color: "var(--muted)" }}>
+                    <span>Shipping</span><span style={{ color: "var(--success)" }}>FREE</span>
+                  </div>
+                  <hr className="divider" />
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, fontWeight: 700, marginBottom: 16 }}>
+                    <span>Total</span><span style={{ color: "var(--accent)" }}>₱{cartTotal.toLocaleString()}</span>
+                  </div>
+                  <button className="btn btn-primary" style={{ width: "100%", justifyContent: "center", padding: 12 }}
+                    onClick={() => currentUser ? setPage("checkout") : setPage("auth")}>
+                    {currentUser ? "Proceed to Checkout →" : "Login to Checkout"}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        {toast && <div className={`toast ${toast.type}`}>{toast.type === "success" ? "✅" : "❌"} {toast.msg}</div>}
+      </>
+    );
+  }
+
+  // ── CHECKOUT ─────────────────────────────────────────────────────────
+  if (page === "checkout") {
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app">
+          <Navbar />
+          <div style={{ maxWidth: 600, margin: "0 auto", padding: 24 }}>
+            <div className="section-title">💳 Checkout</div>
+            <div className="checkout-steps">
+              {["Shipping", "Payment", "Review"].map((s, i) => (
+                <div key={s} className={`step ${checkoutStep === i + 1 ? "active" : checkoutStep > i + 1 ? "done" : ""}`}>
+                  {checkoutStep > i + 1 ? "✓ " : `${i + 1}. `}{s}
+                </div>
+              ))}
+            </div>
+            {checkoutStep === 1 && (
+              <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                <div style={{ fontWeight: 600, marginBottom: 16 }}>Shipping Information</div>
+                <div className="form-group"><label>Full Name</label><input value={checkoutForm.name} onChange={e => setCheckoutForm(p => ({ ...p, name: e.target.value }))} placeholder="Juan dela Cruz" /></div>
+                <div className="form-group"><label>Address</label><input value={checkoutForm.address} onChange={e => setCheckoutForm(p => ({ ...p, address: e.target.value }))} placeholder="Street, Barangay" /></div>
+                <div className="form-group"><label>City / Province</label><input value={checkoutForm.city} onChange={e => setCheckoutForm(p => ({ ...p, city: e.target.value }))} placeholder="Manila, Metro Manila" /></div>
+                <div className="form-group"><label>Phone Number</label><input value={checkoutForm.phone} onChange={e => setCheckoutForm(p => ({ ...p, phone: e.target.value }))} placeholder="09XX XXX XXXX" /></div>
+                <button className="btn btn-primary" style={{ width: "100%", justifyContent: "center" }}
+                  onClick={() => { if (!checkoutForm.name || !checkoutForm.address || !checkoutForm.city) return showToast("Fill all fields.", "error"); setCheckoutStep(2); }}>
+                  Continue to Payment →
+                </button>
+              </div>
+            )}
+            {checkoutStep === 2 && (
+              <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                <div style={{ fontWeight: 600, marginBottom: 16 }}>Payment Method</div>
+                {[{ id: "cod", label: "💵 Cash on Delivery", sub: "Pay when your order arrives" }, { id: "gcash", label: "💙 GCash", sub: "Send to 09XX-XXX-XXXX" }, { id: "card", label: "💳 Credit/Debit Card", sub: "Visa, Mastercard, JCB" }].map(opt => (
+                  <div key={opt.id} className={`payment-option ${checkoutForm.payment === opt.id ? "selected" : ""}`} onClick={() => setCheckoutForm(p => ({ ...p, payment: opt.id }))}>
+                    <div className={`radio-dot ${checkoutForm.payment === opt.id ? "checked" : ""}`} />
+                    <div><div style={{ fontWeight: 500, fontSize: 14 }}>{opt.label}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>{opt.sub}</div></div>
+                  </div>
+                ))}
+                <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+                  <button className="btn btn-ghost" onClick={() => setCheckoutStep(1)}>← Back</button>
+                  <button className="btn btn-primary" style={{ flex: 1, justifyContent: "center" }} onClick={() => setCheckoutStep(3)}>Review Order →</button>
+                </div>
+              </div>
+            )}
+            {checkoutStep === 3 && (
+              <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                <div style={{ fontWeight: 600, marginBottom: 16 }}>Order Review</div>
+                {cart.map(item => (
+                  <div key={item.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
+                    <span>{item.image} {item.name} × {item.qty}</span>
+                    <span style={{ color: "var(--accent)" }}>₱{(item.price * item.qty).toLocaleString()}</span>
+                  </div>
+                ))}
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 700, marginTop: 12 }}>
+                  <span>Total</span><span style={{ color: "var(--accent)" }}>₱{cartTotal.toLocaleString()}</span>
+                </div>
+                <div style={{ marginTop: 12, fontSize: 13, color: "var(--muted)" }}>
+                  📦 Ship to: {checkoutForm.address}, {checkoutForm.city}<br />
+                  💳 Payment: {checkoutForm.payment.toUpperCase()}
+                </div>
+                <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+                  <button className="btn btn-ghost" onClick={() => setCheckoutStep(2)}>← Back</button>
+                  <button className="btn btn-primary" style={{ flex: 1, justifyContent: "center" }} onClick={handleCheckout}>✓ Place Order</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        {toast && <div className={`toast ${toast.type}`}>{toast.type === "success" ? "✅" : "❌"} {toast.msg}</div>}
+      </>
+    );
+  }
+
+  // ── RECEIPT ─────────────────────────────────────────────────────────
+  if (page === "receipt" && lastOrder) {
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app">
+          <Navbar />
+          <div className="main">
+            <div className="receipt">
+              <div className="receipt-header">
+                <div className="receipt-check">✓</div>
+                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>Order Confirmed!</h2>
+                <div style={{ color: "var(--muted)", fontSize: 14 }}>Thank you for shopping at ElectroStore</div>
+              </div>
+              <div style={{ background: "rgba(255,255,255,0.04)", borderRadius: 8, padding: 12, marginBottom: 16, fontSize: 13 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <span style={{ color: "var(--muted)" }}>Order ID</span><strong>{lastOrder.id}</strong>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <span style={{ color: "var(--muted)" }}>Date</span><span>{lastOrder.date}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "var(--muted)" }}>Status</span><span className="pill pill-pending">Pending</span>
+                </div>
+              </div>
+              <table className="receipt-table">
+                <thead>
+                  <tr><th style={{ textAlign: "left", paddingBottom: 8, color: "var(--muted)", fontSize: 12 }}>Item</th><th style={{ textAlign: "center", paddingBottom: 8, color: "var(--muted)", fontSize: 12 }}>Qty</th><th style={{ textAlign: "right", paddingBottom: 8, color: "var(--muted)", fontSize: 12 }}>Price</th></tr>
+                </thead>
+                <tbody>
+                  {lastOrder.items.map((item, i) => (
+                    <tr key={i}>
+                      <td>{item.name}</td>
+                      <td style={{ textAlign: "center" }}>×{item.qty}</td>
+                      <td style={{ color: "var(--accent)" }}>₱{(item.price * item.qty).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div style={{ borderTop: "1px solid var(--border)", marginTop: 12, paddingTop: 12, display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 700 }}>
+                <span>Total</span><span style={{ color: "var(--accent)" }}>₱{lastOrder.total.toLocaleString()}</span>
+              </div>
+              <div style={{ marginTop: 12, fontSize: 13, color: "var(--muted)" }}>
+                📦 Deliver to: {lastOrder.address}<br />
+                💳 Payment: {lastOrder.payment?.toUpperCase() || "COD"}
+              </div>
+              <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
+                <button className="btn btn-primary" onClick={() => window.print()}>🖨️ Print Receipt</button>
+                <button className="btn btn-ghost" onClick={() => setPage("home")}>Continue Shopping</button>
+                <button className="btn btn-ghost" onClick={() => setPage("orders")}>My Orders</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // ── MY ORDERS ────────────────────────────────────────────────────────
+  if (page === "orders") {
+    const myOrders = orders.filter(o => o.userId === currentUser?.id);
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app">
+          <Navbar />
+          <div className="main" style={{ maxWidth: 900 }}>
+            <div className="section-title">📦 My Orders</div>
+            {myOrders.length === 0 ? (
+              <div className="empty-state"><div className="icon">📦</div><div>No orders yet.</div></div>
+            ) : (
+              myOrders.map(o => (
+                <div key={o.id} style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, marginBottom: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <strong>{o.id}</strong>
+                    <span className={`pill pill-${o.status}`}>{o.status}</span>
+                  </div>
+                  <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 8 }}>{o.date} • {o.address}</div>
+                  {o.items.map((item, i) => (
+                    <div key={i} style={{ fontSize: 14, display: "flex", justifyContent: "space-between" }}>
+                      <span>{item.name} × {item.qty}</span>
+                      <span style={{ color: "var(--accent)" }}>₱{(item.price * item.qty).toLocaleString()}</span>
+                    </div>
+                  ))}
+                  <div style={{ borderTop: "1px solid var(--border)", marginTop: 8, paddingTop: 8, display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
+                    <span>Total</span><span style={{ color: "var(--accent)" }}>₱{o.total.toLocaleString()}</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // ── PROFILE / FEEDBACK ───────────────────────────────────────────────
+  if (page === "profile") {
+    const [profileTab, setProfileTab] = useState("orders");
+    const myOrders = orders.filter(o => o.userId === currentUser?.id);
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app">
+          <Navbar />
+          <div className="main" style={{ maxWidth: 900 }}>
+            <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, marginBottom: 20, display: "flex", alignItems: "center", gap: 16 }}>
+              <div className="avatar" style={{ width: 56, height: 56, fontSize: 20 }}>{currentUser.avatar}</div>
+              <div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>{currentUser.name}</div>
+                <div style={{ fontSize: 14, color: "var(--muted)" }}>{currentUser.email}</div>
+              </div>
+            </div>
+            <div className="tabs">
+              {["orders", "feedback"].map(t => <div key={t} className={`tab ${profileTab === t ? "active" : ""}`} onClick={() => setProfileTab(t)} style={{ textTransform: "capitalize" }}>{t === "orders" ? "📦 My Orders" : "💬 Send Feedback"}</div>)}
+            </div>
+            {profileTab === "orders" && (
+              myOrders.length === 0 ? <div className="empty-state"><div className="icon">📦</div><div>No orders yet.</div></div>
+                : myOrders.map(o => (
+                  <div key={o.id} style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, marginBottom: 12 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                      <strong>{o.id}</strong><span className={`pill pill-${o.status}`}>{o.status}</span>
+                    </div>
+                    <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 8 }}>{o.date} • ₱{o.total.toLocaleString()}</div>
+                    {o.items.map((item, i) => <div key={i} style={{ fontSize: 13 }}>{item.name} × {item.qty}</div>)}
+                  </div>
+                ))
+            )}
+            {profileTab === "feedback" && (
+              <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                <div style={{ fontWeight: 600, marginBottom: 16 }}>💬 Send Feedback to Admin</div>
+                <div className="form-group"><label>Subject</label><input placeholder="Your feedback subject" value={feedbackForm.subject} onChange={e => setFeedbackForm(p => ({ ...p, subject: e.target.value }))} /></div>
+                <div className="form-group"><label>Message</label><textarea placeholder="Write your feedback, concern, or suggestion..." value={feedbackForm.message} onChange={e => setFeedbackForm(p => ({ ...p, message: e.target.value }))} style={{ minHeight: 120 }} /></div>
+                <button className="btn btn-primary" onClick={submitFeedback}>Send Feedback</button>
+              </div>
+            )}
+          </div>
+        </div>
+        {toast && <div className={`toast ${toast.type}`}>{toast.type === "success" ? "✅" : "❌"} {toast.msg}</div>}
+      </>
+    );
+  }
+
+  // ── ADMIN ────────────────────────────────────────────────────────────
+  if (page === "admin" && currentUser?.role === "admin") {
+    const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
+    const topProducts = [...products].sort((a, b) => b.sales - a.sales).slice(0, 5);
+    const fastMoving = [...products].sort((a, b) => b.sales - a.sales).slice(0, 8);
+    const maxSales = Math.max(...products.map(p => p.sales));
+
+    const AdminSidebar = () => (
+      <div className="admin-sidebar">
+        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--muted)", marginBottom: 12, paddingLeft: 12 }}>ADMIN PANEL</div>
+        {[
+          { id: "dashboard", icon: "📊", label: "Dashboard" },
+          { id: "products", icon: "📦", label: "Products" },
+          { id: "orders", icon: "🛍️", label: "Orders" },
+          { id: "users", icon: "👥", label: "Users" },
+          { id: "feedback", icon: "💬", label: "Feedback", badge: unreadFeedback },
+          { id: "analytics", icon: "📈", label: "Analytics" },
+        ].map(item => (
+          <div key={item.id} className={`admin-nav-item ${adminTab === item.id ? "active" : ""}`} onClick={() => setAdminTab(item.id)}>
+            <span>{item.icon}</span><span>{item.label}</span>
+            {item.badge > 0 && <span className="badge" style={{ position: "static", marginLeft: "auto", width: 20, height: 20 }}>{item.badge}</span>}
+          </div>
+        ))}
+      </div>
+    );
+
+    return (
+      <>
+        <style>{css}</style>
+        <div className="app">
+          <Navbar />
+          <div className="admin-layout">
+            <AdminSidebar />
+            <div className="admin-content">
+              {/* DASHBOARD */}
+              {adminTab === "dashboard" && (
+                <>
+                  <div className="section-title">📊 Dashboard Overview</div>
+                  <div className="stat-grid">
+                    <div className="stat-card"><div className="stat-label">Total Revenue</div><div className="stat-value green">₱{totalRevenue.toLocaleString()}</div></div>
+                    <div className="stat-card"><div className="stat-label">Total Orders</div><div className="stat-value blue">{orders.length}</div></div>
+                    <div className="stat-card"><div className="stat-label">Products</div><div className="stat-value yellow">{products.length}</div></div>
+                    <div className="stat-card"><div className="stat-label">Registered Users</div><div className="stat-value">{users.length}</div></div>
+                    <div className="stat-card"><div className="stat-label">Unread Feedback</div><div className="stat-value red">{unreadFeedback}</div></div>
+                    <div className="stat-card"><div className="stat-label">Reviews</div><div className="stat-value">{reviews.length}</div></div>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                      <div style={{ fontWeight: 600, marginBottom: 16 }}>🏆 Top Selling Products</div>
+                      {topProducts.map((p, i) => (
+                        <div key={p.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.04)", fontSize: 14 }}>
+                          <span>{["🥇", "🥈", "🥉", "4.", "5."][i]} {p.name}</span>
+                          <span style={{ color: "var(--accent)" }}>{p.sales} sold</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                      <div style={{ fontWeight: 600, marginBottom: 16 }}>⚡ Fast Moving Products</div>
+                      <div className="chart-bar-wrap">
+                        {fastMoving.map(p => (
+                          <div key={p.id} className="chart-bar-col">
+                            <div style={{ fontSize: 10, color: "var(--accent)", fontWeight: 700 }}>{p.sales}</div>
+                            <div className="chart-bar" style={{ height: `${(p.sales / maxSales) * 90}px` }} />
+                            <div className="chart-bar-label" style={{ writingMode: "vertical-lr", transform: "rotate(180deg)", fontSize: 9, maxHeight: 60, overflow: "hidden" }}>{p.name.split(" ")[0]}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* PRODUCTS */}
+              {adminTab === "products" && (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+                    <div className="section-title" style={{ margin: 0 }}>📦 Products</div>
+                    <button className="btn btn-primary" onClick={() => setProductForm({ name: "", category: "Mobile Phones", price: "", stock: "", image: "📱", description: "" })}>+ Add Product</button>
+                  </div>
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Sales</th><th>Actions</th></tr></thead>
+                      <tbody>
+                        {products.map(p => (
+                          <tr key={p.id}>
+                            <td><div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 20 }}>{p.image}</span><div><div style={{ fontWeight: 500, fontSize: 13 }}>{p.name}</div><div style={{ fontSize: 11, color: "var(--muted)" }}>{p.description.slice(0, 40)}...</div></div></div></td>
+                            <td><span style={{ fontSize: 12, color: "var(--muted)" }}>{p.category}</span></td>
+                            <td style={{ color: "var(--accent)", fontWeight: 600 }}>₱{p.price.toLocaleString()}</td>
+                            <td><span style={{ color: p.stock < 5 ? "var(--danger)" : "var(--text)" }}>{p.stock}</span></td>
+                            <td>{p.sales}</td>
+                            <td>
+                              <div style={{ display: "flex", gap: 6 }}>
+                                <button className="btn btn-ghost btn-sm" onClick={() => setProductForm({ ...p })}>✏️ Edit</button>
+                                <button className="btn btn-danger btn-sm" onClick={() => deleteProduct(p.id)}>🗑️</button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              {/* ORDERS */}
+              {adminTab === "orders" && (
+                <>
+                  <div className="section-title">🛍️ All Orders</div>
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+                      <tbody>
+                        {orders.map(o => {
+                          const user = users.find(u => u.id === o.userId) || { name: "User" };
+                          return (
+                            <tr key={o.id}>
+                              <td><strong style={{ fontSize: 13 }}>{o.id}</strong></td>
+                              <td style={{ fontSize: 13 }}>{user.name}</td>
+                              <td style={{ fontSize: 12, color: "var(--muted)" }}>{o.items.length} item(s)</td>
+                              <td style={{ color: "var(--accent)", fontWeight: 600 }}>₱{o.total.toLocaleString()}</td>
+                              <td><span className={`pill pill-${o.status}`}>{o.status}</span></td>
+                              <td style={{ fontSize: 12, color: "var(--muted)" }}>{o.date}</td>
+                              <td>
+                                <select style={{ background: "rgba(255,255,255,0.06)", border: "1px solid var(--border)", borderRadius: 6, color: "var(--text)", padding: "4px 8px", fontSize: 12 }}
+                                  value={o.status}
+                                  onChange={e => setOrders(prev => prev.map(x => x.id === o.id ? { ...x, status: e.target.value } : x))}>
+                                  {["pending", "processing", "shipped", "delivered", "cancelled"].map(s => <option key={s} value={s}>{s}</option>)}
+                                </select>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              {/* USERS */}
+              {adminTab === "users" && (
+                <>
+                  <div className="section-title">👥 Registered Users</div>
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead><tr><th>User</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Joined</th></tr></thead>
+                      <tbody>
+                        {users.map(u => {
+                          const uOrders = orders.filter(o => o.userId === u.id);
+                          return (
+                            <tr key={u.id}>
+                              <td><div style={{ display: "flex", alignItems: "center", gap: 8 }}><div className="avatar" style={{ width: 28, height: 28, fontSize: 11 }}>{u.avatar}</div><span style={{ fontWeight: 500, fontSize: 13 }}>{u.name}</span></div></td>
+                              <td style={{ fontSize: 13, color: "var(--muted)" }}>{u.email}</td>
+                              <td>{uOrders.length}</td>
+                              <td style={{ color: "var(--accent)" }}>₱{uOrders.reduce((s, o) => s + o.total, 0).toLocaleString()}</td>
+                              <td style={{ fontSize: 12, color: "var(--muted)" }}>2026</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              {/* FEEDBACK */}
+              {adminTab === "feedback" && (
+                <>
+                  <div className="section-title">💬 Customer Feedback</div>
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                      <tbody>
+                        {feedback.map(f => (
+                          <tr key={f.id}>
+                            <td style={{ fontSize: 13 }}>{f.userEmail}</td>
+                            <td style={{ fontWeight: 500, fontSize: 13 }}>{f.subject}</td>
+                            <td style={{ fontSize: 12, color: "var(--muted)", maxWidth: 200 }}>{f.message.slice(0, 60)}...</td>
+                            <td style={{ fontSize: 12, color: "var(--muted)" }}>{f.date}</td>
+                            <td><span className={`pill pill-${f.status}`}>{f.status}</span></td>
+                            <td>
+                              <button className="btn btn-ghost btn-sm"
+                                onClick={() => setFeedback(prev => prev.map(x => x.id === f.id ? { ...x, status: x.status === "unread" ? "read" : "unread" } : x))}>
+                                {f.status === "unread" ? "Mark Read" : "Mark Unread"}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              {/* ANALYTICS */}
+              {adminTab === "analytics" && (
+                <>
+                  <div className="section-title">📈 Sales Analytics</div>
+                  <div className="stat-grid" style={{ marginBottom: 24 }}>
+                    <div className="stat-card"><div className="stat-label">Avg Order Value</div><div className="stat-value blue">₱{orders.length ? Math.round(totalRevenue / orders.length).toLocaleString() : 0}</div></div>
+                    <div className="stat-card"><div className="stat-label">Pending Orders</div><div className="stat-value yellow">{orders.filter(o => o.status === "pending").length}</div></div>
+                    <div className="stat-card"><div className="stat-label">Delivered Orders</div><div className="stat-value green">{orders.filter(o => o.status === "delivered").length}</div></div>
+                    <div className="stat-card"><div className="stat-label">Low Stock Items</div><div className="stat-value red">{products.filter(p => p.stock < 5).length}</div></div>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                      <div style={{ fontWeight: 600, marginBottom: 12 }}>Sales by Category</div>
+                      {CATEGORIES.filter(c => c !== "All").map(cat => {
+                        const catSales = products.filter(p => p.category === cat).reduce((s, p) => s + p.sales, 0);
+                        const maxCatSales = Math.max(...CATEGORIES.filter(c => c !== "All").map(c => products.filter(p => p.category === c).reduce((s, p) => s + p.sales, 0)));
+                        return (
+                          <div key={cat} style={{ marginBottom: 10 }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
+                              <span>{cat}</span><span style={{ color: "var(--accent)" }}>{catSales} units</span>
+                            </div>
+                            <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: 4, height: 6 }}>
+                              <div style={{ background: "linear-gradient(to right, var(--primary), var(--accent))", height: "100%", borderRadius: 4, width: `${(catSales / maxCatSales) * 100}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                      <div style={{ fontWeight: 600, marginBottom: 12 }}>⚡ Fast Moving Products</div>
+                      {fastMoving.map((p, i) => (
+                        <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+                          <span style={{ fontSize: 16 }}>{p.image}</span>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 12, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
+                            <div style={{ fontSize: 10, color: "var(--muted)" }}>{p.category}</div>
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                            <div style={{ background: "rgba(0,102,255,0.15)", height: 4, width: `${(p.sales / maxSales) * 60}px`, borderRadius: 2 }} />
+                            <span style={{ fontSize: 12, color: "var(--accent)", minWidth: 30, textAlign: "right" }}>{p.sales}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* PRODUCT FORM MODAL */}
+        {productForm && (
+          <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setProductForm(null)}>
+            <div className="modal">
+              <h2>{productForm.id ? "✏️ Edit Product" : "➕ Add Product"}</h2>
+              <div className="form-group"><label>Product Name *</label><input value={productForm.name} onChange={e => setProductForm(p => ({ ...p, name: e.target.value }))} /></div>
+              <div className="form-group"><label>Category</label>
+                <select value={productForm.category} onChange={e => setProductForm(p => ({ ...p, category: e.target.value }))}>
+                  {CATEGORIES.filter(c => c !== "All").map(c => <option key={c}>{c}</option>)}
+                </select>
+              </div>
+              <div className="form-group"><label>Emoji Icon</label>
+                <select value={productForm.image} onChange={e => setProductForm(p => ({ ...p, image: e.target.value }))}>
+                  {["📱", "💻", "🖥️", "📺", "🎧", "🔊", "📟", "🖱️", "⌨️", "🎮", "📷", "⌚"].map(e => <option key={e} value={e}>{e}</option>)}
+                </select>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div className="form-group"><label>Price (₱) *</label><input type="number" value={productForm.price} onChange={e => setProductForm(p => ({ ...p, price: e.target.value }))} /></div>
+                <div className="form-group"><label>Stock Qty</label><input type="number" value={productForm.stock} onChange={e => setProductForm(p => ({ ...p, stock: e.target.value }))} /></div>
+              </div>
+              <div className="form-group"><label>Description</label><textarea value={productForm.description} onChange={e => setProductForm(p => ({ ...p, description: e.target.value }))} /></div>
+              <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                <button className="btn btn-ghost" onClick={() => setProductForm(null)}>Cancel</button>
+                <button className="btn btn-primary" onClick={saveProduct}>💾 Save Product</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {toast && <div className={`toast ${toast.type}`}>{toast.type === "success" ? "✅" : "❌"} {toast.msg}</div>}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <style>{css}</style>
+      <div className="app"><Navbar /><div className="main"><div className="empty-state"><div className="icon">🔒</div><div>Access denied.</div></div></div></div>
+    </>
+  );
+}
